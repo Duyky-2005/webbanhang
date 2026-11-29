@@ -1,0 +1,21 @@
+# Thư viện và sản phẩm build
+node_modules/
+dist/
+build/
+bin/
+obj/
+target/
+
+# Bí mật và cấu hình cá nhân
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# File hệ thống, IDE, log
+.DS_Store
+Thumbs.db
+.idea/
+.vs/
+*.log
