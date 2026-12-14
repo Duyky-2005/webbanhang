@@ -1,38 +1,48 @@
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\config\DataInitializer.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\config\SecurityConfig.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\controller\AuthController.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\controller\CategoryController.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\controller\OrderController.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\controller\ProductController.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\dto\ApiResponse.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\dto\AuthResponse.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\dto\LoginRequest.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\dto\OrderItemRequest.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\dto\OrderRequest.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\dto\ProductRequest.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\dto\RegisterRequest.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\dto\UserDto.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\entity\Category.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\entity\Order.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\entity\OrderDetail.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\entity\Payment.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\entity\Product.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\entity\User.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\exception\BadRequestException.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\exception\GlobalExceptionHandler.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\exception\ResourceNotFoundException.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\OnlineShopApplication.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\repository\CategoryRepository.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\repository\OrderDetailRepository.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\repository\OrderRepository.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\repository\PaymentRepository.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\repository\ProductRepository.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\repository\UserRepository.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\security\CustomUserDetails.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\security\CustomUserDetailsService.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\security\JwtAuthenticationFilter.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\security\JwtTokenProvider.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\service\AuthService.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\service\CategoryService.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\service\OrderService.java
-D:\huynhduyky\DO AN THHT\OnlineShop\backend\src\main\java\com\onlineshop\service\ProductService.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\config\DataInitializer.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\config\SecurityConfig.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\controller\AuthController.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\controller\CategoryController.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\controller\OrderController.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\controller\ProductController.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\controller\ProductReviewController.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\controller\UserController.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\ApiResponse.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\AuthResponse.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\ChangePasswordRequest.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\LoginRequest.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\OrderItemRequest.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\OrderRequest.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\ProductRequest.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\ProductReviewDto.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\ProductReviewRequest.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\RegisterRequest.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\UpdateProfileRequest.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\dto\UserDto.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\entity\Category.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\entity\Order.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\entity\OrderDetail.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\entity\Payment.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\entity\Product.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\entity\ProductReview.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\entity\User.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\exception\BadRequestException.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\exception\GlobalExceptionHandler.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\exception\ResourceNotFoundException.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\OnlineShopApplication.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\repository\CategoryRepository.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\repository\OrderDetailRepository.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\repository\OrderRepository.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\repository\PaymentRepository.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\repository\ProductRepository.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\repository\ProductReviewRepository.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\repository\UserRepository.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\security\CustomUserDetails.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\security\CustomUserDetailsService.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\security\JwtAuthenticationFilter.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\security\JwtTokenProvider.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\security\TokenBlacklistService.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\service\AuthService.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\service\CategoryService.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\service\OrderService.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\service\ProductReviewService.java
+D:\huynhduyky\COTS\OnlineShop\backend\src\main\java\com\onlineshop\service\ProductService.java

@@ -1,13 +1,15 @@
 // ==========================================
 // PRODUCT DETAIL PAGE COMPONENT
-// Trang chi tiết sản phẩm
+// Trang chi tiết sản phẩm, yêu thích, đánh giá & sản phẩm liên quan
 // ==========================================
 
-import React, { useState } from 'react';
-import type { Product } from '../types';
+import React, { useState, useEffect } from 'react';
+import type { Product, ProductReview } from '../types';
 import { useCart } from '../context/CartContext';
-import { formatPrice, calcDiscount } from '../utils/helpers';
-import { products } from '../data/products';
+import { useAuth } from '../context/AuthContext';
+import { api } from '../services/api';
+import { formatPrice, calcDiscount, renderStars } from '../utils/helpers';
+import { categoryNames } from '../data/products';
 import ProductCard from '../components/ProductCard';
 import '../styles/productdetail.css';
 
@@ -19,13 +21,21 @@ interface ProductDetailPageProps {
   onCategoryChange: (cat: string) => void;
 }
 
-const categoryNames: Record<string, string> = {
-  electronics: 'Điện tử',
-  fashion: 'Thời trang',
-  home: 'Gia dụng',
-  sports: 'Thể thao',
-  books: 'Sách',
-  beauty: 'Làm đẹp',
+const REVIEWS_STORAGE_KEY = 'onlineshop_reviews';
+
+const getLegacyReviews = (productId: number): ProductReview[] => {
+  try {
+    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+    const all: ProductReview[] = raw ? JSON.parse(raw) : [];
+    return all.filter((review) => review.productId === productId);
+  } catch {
+    return [];
+  }
+};
+
+const formatReviewDate = (value: string): string => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('vi-VN');
 };
 
 const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
@@ -35,35 +45,87 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   onToast,
   onCategoryChange,
 }) => {
-  const { addItem } = useCart();
+  const { addItem, isWishlisted, toggleWishlist } = useCart();
+  const { user } = useAuth();
   const [quantity, setQuantity] = useState(1);
-  const [liked, setLiked] = useState(false);
+  const [activeThumb, setActiveThumb] = useState(0);
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
+  const [reviewError, setReviewError] = useState('');
+  const [newRating, setNewRating] = useState(5);
+  const [newComment, setNewComment] = useState('');
+
+  const liked = isWishlisted(product.id);
+
+  useEffect(() => {
+    setQuantity(1);
+    setActiveThumb(0);
+    api.getProducts(product.category).then((list) => {
+      setRelatedProducts(list.filter((p) => p.id !== product.id).slice(0, 4));
+    });
+
+    try {
+      const recentRaw = localStorage.getItem('onlineshop_recent');
+      const recentIds: number[] = recentRaw ? JSON.parse(recentRaw) : [];
+      const updatedRecent = [product.id, ...recentIds.filter((id) => id !== product.id)].slice(0, 8);
+      localStorage.setItem('onlineshop_recent', JSON.stringify(updatedRecent));
+    } catch {
+      // ignore storage errors
+    }
+  }, [product]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setReviews([]);
+    setReviewError('');
+    api.getProductReviews(product.id)
+      .then((list) => {
+        if (!cancelled) setReviews([...list, ...getLegacyReviews(product.id)]);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setReviews(getLegacyReviews(product.id));
+          setReviewError(err instanceof Error ? err.message : 'Không thể tải đánh giá');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [product.id]);
 
   const handleAddToCart = () => {
-    for (let i = 0; i < quantity; i++) {
-      addItem(product);
-    }
+    addItem(product, quantity);
     onToast(`✅ Đã thêm ${quantity} "${product.name}" vào giỏ hàng!`);
   };
 
   const handleBuyNow = () => {
-    for (let i = 0; i < quantity; i++) {
-      addItem(product);
-    }
+    addItem(product, quantity);
     onNavigate('checkout');
+  };
+
+  const handleSubmitReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newComment.trim()) return;
+    try {
+      const review = await api.createProductReview(product.id, {
+        rating: newRating,
+        comment: newComment.trim(),
+      });
+      setReviews((prev) => [review, ...prev]);
+      setNewComment('');
+      setReviewError('');
+      onToast('⭐ Cảm ơn bạn đã gửi đánh giá!');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Không thể lưu đánh giá';
+      setReviewError(message);
+      onToast(`❌ ${message}`);
+    }
   };
 
   const discount = product.originalPrice
     ? calcDiscount(product.originalPrice, product.price)
     : 0;
-
-  const relatedProducts = products
-    .filter((p) => p.category === product.category && p.id !== product.id)
-    .slice(0, 4);
-
-  const renderStars = (rating: number) => {
-    return '★'.repeat(Math.floor(rating)) + (rating % 1 >= 0.5 ? '⭐' : '') + '☆'.repeat(5 - Math.ceil(rating));
-  };
 
   return (
     <div className="product-detail-page">
@@ -72,8 +134,13 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <nav className="breadcrumb">
           <button onClick={() => onNavigate('home')}>Trang chủ</button>
           <span>›</span>
-          <button onClick={() => { onCategoryChange(product.category); onNavigate('home'); }}>
-            {categoryNames[product.category]}
+          <button
+            onClick={() => {
+              onCategoryChange(product.category);
+              onNavigate('home');
+            }}
+          >
+            {categoryNames[product.category] || product.category}
           </button>
           <span>›</span>
           <span style={{ color: 'var(--gray-700)' }}>{product.name}</span>
@@ -84,13 +151,30 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           {/* Images */}
           <div className="product-detail-images">
             <div className="main-image-wrap">
-              <img src={product.image} alt={product.name} />
+              <img
+                src={product.image}
+                alt={product.name}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src =
+                    `https://placehold.co/500x500/BBDEFB/1565C0?text=${encodeURIComponent(product.name.slice(0, 12))}`;
+                }}
+              />
             </div>
-            {/* Thumbnails giả (cùng ảnh) */}
             <div className="thumb-list">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className={`thumb-img ${i === 0 ? 'active' : ''}`}>
-                  <img src={product.image} alt="" />
+                <div
+                  key={i}
+                  className={`thumb-img ${activeThumb === i ? 'active' : ''}`}
+                  onClick={() => setActiveThumb(i)}
+                >
+                  <img
+                    src={product.image}
+                    alt=""
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        'https://placehold.co/100x100/BBDEFB/1565C0?text=IMG';
+                    }}
+                  />
                 </div>
               ))}
             </div>
@@ -99,7 +183,7 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           {/* Detail info */}
           <div className="product-detail-info">
             <div>
-              <span className="detail-category">{categoryNames[product.category]}</span>
+              <span className="detail-category">{categoryNames[product.category] || product.category}</span>
             </div>
 
             <h1 className="detail-title">{product.name}</h1>
@@ -111,7 +195,7 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <strong>{product.rating}/5</strong>
               </div>
               <span className="detail-sold">
-                {product.reviewCount.toLocaleString()} đánh giá &nbsp;|&nbsp;
+                {(product.reviewCount + reviews.length).toLocaleString()} đánh giá &nbsp;|&nbsp;
                 Đã bán {(product.reviewCount * 3).toLocaleString()}+
               </span>
             </div>
@@ -157,7 +241,6 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     value={quantity}
                     min={1}
                     max={99}
-                    onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
                     readOnly
                   />
                   <button
@@ -202,7 +285,10 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 fontWeight: 600,
                 marginTop: '-0.5rem',
               }}
-              onClick={() => setLiked(!liked)}
+              onClick={() => {
+                const added = toggleWishlist(product.id);
+                onToast(added ? '❤️ Đã thêm vào yêu thích!' : '💔 Đã bỏ khỏi yêu thích');
+              }}
             >
               {liked ? '❤️' : '🤍'} {liked ? 'Đã thêm vào yêu thích' : 'Thêm vào yêu thích'}
             </button>
@@ -228,6 +314,80 @@ const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         <div className="detail-description">
           <h3>📋 Mô tả sản phẩm</h3>
           <p>{product.description}</p>
+        </div>
+
+        {/* Reviews */}
+        <div className="detail-description" style={{ marginTop: '1.5rem' }}>
+          <h3>⭐ Đánh giá từ khách hàng ({reviews.length})</h3>
+          {reviewError && (
+            <p role="alert" style={{ color: 'var(--danger)', fontSize: '0.875rem', marginBottom: '0.75rem' }}>
+              {reviewError}
+            </p>
+          )}
+          <form onSubmit={handleSubmitReview} style={{ marginBottom: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>Chọn số sao:</span>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setNewRating(star)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '1.35rem',
+                    color: star <= newRating ? '#F59E0B' : 'var(--gray-300)',
+                  }}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <input
+                className="form-input"
+                style={{ flex: 1, minWidth: '220px' }}
+                placeholder={user ? `Viết đánh giá với tên ${user.fullName}...` : 'Chia sẻ cảm nhận về sản phẩm...'}
+                maxLength={2000}
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+              />
+              <button type="submit" className="btn btn-primary">
+                Gửi đánh giá
+              </button>
+            </div>
+          </form>
+
+          {reviews.length === 0 ? (
+            <p style={{ color: 'var(--gray-500)', fontSize: '0.875rem' }}>
+              Chưa có bình luận mới. Hãy là người đầu tiên chia sẻ đánh giá cho sản phẩm này!
+            </p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {reviews.map((rev) => (
+                <div
+                  key={rev.id}
+                  style={{
+                    padding: '0.875rem',
+                    background: 'var(--gray-50)',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--gray-100)',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
+                    <strong>{rev.author}</strong>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--gray-500)' }}>
+                      {formatReviewDate(rev.createdAt)}
+                    </span>
+                  </div>
+                  <div className="stars" style={{ fontSize: '0.85rem', marginBottom: '0.25rem' }}>
+                    {'★'.repeat(rev.rating)}{'☆'.repeat(5 - rev.rating)}
+                  </div>
+                  <p style={{ fontSize: '0.875rem', color: 'var(--gray-700)' }}>{rev.comment}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Related products */}

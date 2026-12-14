@@ -57,9 +57,12 @@ CREATE TABLE IF NOT EXISTS `orders` (
     `district` VARCHAR(100) NOT NULL,
     `total_amount` DECIMAL(15, 2) NOT NULL,
     `shipping_fee` DECIMAL(15, 2) NOT NULL DEFAULT 0.00,
+    `discount_amount` DECIMAL(15, 2) NOT NULL DEFAULT 0.00,
+    `coupon_code` VARCHAR(50),
     `final_amount` DECIMAL(15, 2) NOT NULL,
     `payment_method` VARCHAR(30) NOT NULL,
     `status` VARCHAR(30) NOT NULL DEFAULT 'pending',
+    `note` VARCHAR(500),
     `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT `fk_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
@@ -90,4 +93,17 @@ CREATE TABLE IF NOT EXISTS `payments` (
     `paid_at` DATETIME,
     `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT `fk_payments_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7. Bảng đánh giá sản phẩm
+CREATE TABLE IF NOT EXISTS `product_reviews` (
+    `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
+    `product_id` BIGINT NOT NULL,
+    `user_id` BIGINT NULL,
+    `author` VARCHAR(100) NOT NULL,
+    `rating` INT NOT NULL,
+    `comment` TEXT NOT NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT `fk_product_reviews_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_product_reviews_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

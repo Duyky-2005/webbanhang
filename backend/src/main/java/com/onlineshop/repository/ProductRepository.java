@@ -13,7 +13,11 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByCategoryId(String categoryId);
 
+    long countByCategoryId(String categoryId);
+
     List<Product> findByNameContainingIgnoreCase(String name);
+
+    boolean existsByName(String name);
 
     @Query("SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :query, '%')) " +
            "OR LOWER(p.description) LIKE LOWER(CONCAT('%', :query, '%'))")

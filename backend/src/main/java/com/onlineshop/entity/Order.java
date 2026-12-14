@@ -1,6 +1,7 @@
 package com.onlineshop.entity;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ public class Order {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
+    @JsonIgnore // Tránh lỗi JSON "no Session" khi serialize; thông tin khách hàng đã có trong các trường fullName, email...
     private User user;
 
     @Column(name = "full_name", nullable = false, length = 100)
@@ -42,6 +44,12 @@ public class Order {
     @Column(name = "shipping_fee", nullable = false)
     private Double shippingFee = 0.0;
 
+    @Column(name = "discount_amount", nullable = false)
+    private Double discountAmount = 0.0;
+
+    @Column(name = "coupon_code", length = 50)
+    private String couponCode;
+
     @Column(name = "final_amount", nullable = false)
     private Double finalAmount;
 
@@ -50,6 +58,9 @@ public class Order {
 
     @Column(nullable = false, length = 30)
     private String status = "pending";
+
+    @Column(length = 500)
+    private String note;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
@@ -70,6 +81,7 @@ public class Order {
         this.updatedAt = LocalDateTime.now();
         if (this.status == null) this.status = "pending";
         if (this.shippingFee == null) this.shippingFee = 0.0;
+        if (this.discountAmount == null) this.discountAmount = 0.0;
     }
 
     @PreUpdate
@@ -161,6 +173,30 @@ public class Order {
 
     public void setShippingFee(Double shippingFee) {
         this.shippingFee = shippingFee;
+    }
+
+    public Double getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(Double discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public String getCouponCode() {
+        return couponCode;
+    }
+
+    public void setCouponCode(String couponCode) {
+        this.couponCode = couponCode;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
     }
 
     public Double getFinalAmount() {

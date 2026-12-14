@@ -30,6 +30,9 @@ public class OrderRequest {
     @NotBlank(message = "Phương thức thanh toán không được để trống")
     private String paymentMethod;
 
+    private String couponCode;
+    private String note;
+
     @NotEmpty(message = "Đơn hàng phải có ít nhất một sản phẩm")
     @Valid
     private List<OrderItemRequest> items;
@@ -91,6 +94,22 @@ public class OrderRequest {
 
     public void setPaymentMethod(String paymentMethod) {
         this.paymentMethod = paymentMethod;
+    }
+
+    public String getCouponCode() {
+        return couponCode;
+    }
+
+    public void setCouponCode(String couponCode) {
+        this.couponCode = couponCode;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
     }
 
     public List<OrderItemRequest> getItems() {

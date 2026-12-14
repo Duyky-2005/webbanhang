@@ -67,12 +67,20 @@
   transform: scale(0.8);
 }
 
-.product-card:hover .product-wishlist {
+.product-card:hover .product-wishlist,
+.product-wishlist.liked {
   opacity: 1;
   transform: scale(1);
 }
 
 .product-wishlist:hover { transform: scale(1.1); }
+
+@media (hover: none) {
+  .product-wishlist {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 
 .out-of-stock-overlay {
   position: absolute;

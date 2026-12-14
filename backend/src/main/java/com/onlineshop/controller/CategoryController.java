@@ -5,6 +5,7 @@ import com.onlineshop.entity.Category;
 import com.onlineshop.service.CategoryService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,9 +33,26 @@ public class CategoryController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Category>> createCategory(@RequestBody Category category) {
         Category created = categoryService.createCategory(category);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Tạo danh mục thành công", created));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Category>> updateCategory(
+            @PathVariable String id,
+            @RequestBody Category category) {
+        Category updated = categoryService.updateCategory(id, category);
+        return ResponseEntity.ok(ApiResponse.ok("Cập nhật danh mục thành công", updated));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> deleteCategory(@PathVariable String id) {
+        categoryService.deleteCategory(id);
+        return ResponseEntity.ok(ApiResponse.ok("Xóa danh mục thành công", null));
     }
 }

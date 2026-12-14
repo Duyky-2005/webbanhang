@@ -5,6 +5,7 @@ import com.onlineshop.entity.Category;
 import com.onlineshop.entity.Product;
 import com.onlineshop.exception.ResourceNotFoundException;
 import com.onlineshop.repository.CategoryRepository;
+import com.onlineshop.repository.ProductReviewRepository;
 import com.onlineshop.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,10 +17,14 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ProductReviewRepository productReviewRepository;
 
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
+    public ProductService(ProductRepository productRepository,
+                          CategoryRepository categoryRepository,
+                          ProductReviewRepository productReviewRepository) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.productReviewRepository = productReviewRepository;
     }
 
     public List<Product> getProducts(String categoryId, String search) {
@@ -60,6 +65,7 @@ public class ProductService {
     @Transactional
     public void deleteProduct(Long id) {
         Product product = getProductById(id);
+        productReviewRepository.deleteByProduct_Id(id);
         productRepository.delete(product);
     }
 

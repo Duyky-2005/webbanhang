@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { formatPrice } from '../utils/helpers';
 import { api } from '../services/api';
 import type { PaymentMethod, ShippingInfo } from '../types';
@@ -12,6 +13,7 @@ import '../styles/checkout.css';
 
 interface CheckoutPageProps {
   onNavigate: (page: string) => void;
+  onViewOrders?: () => void;
 }
 
 const paymentMethods = [
@@ -57,15 +59,24 @@ const paymentMethods = [
   },
 ];
 
-const generateOrderId = () =>
-  'ONS-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate, onViewOrders }) => {
+  const {
+    state,
+    totalPrice,
+    totalItems,
+    couponCode,
+    discountAmount,
+    shippingFee,
+    finalTotal,
+    clearCart,
+  } = useCart();
+  const { user } = useAuth();
 
-const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
-  const { state, totalPrice, totalItems, clearCart } = useCart();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [showSuccess, setShowSuccess] = useState(false);
   const [orderId, setOrderId] = useState('');
   const [errors, setErrors] = useState<Partial<ShippingInfo>>({});
+  const [note, setNote] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -79,22 +90,18 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
     district: '',
   });
 
-  // Tự động điền thông tin nếu người dùng đã đăng nhập
+  // Tự động điền thông tin từ tài khoản đang đăng nhập
   useEffect(() => {
-    const user = api.getCurrentUser();
     if (user) {
       setForm((prev) => ({
         ...prev,
-        fullName: user.fullName || prev.fullName,
-        email: user.email || prev.email,
-        phone: user.phone || prev.phone,
-        address: user.address || prev.address,
+        fullName: prev.fullName || user.fullName || '',
+        email: prev.email || user.email || '',
+        phone: prev.phone || user.phone || '',
+        address: prev.address || user.address || '',
       }));
     }
-  }, []);
-
-  const shippingFee = totalPrice >= 500000 ? 0 : 30000;
-  const finalTotal = totalPrice + shippingFee;
+  }, [user]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -130,7 +137,6 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
     setErrorMessage('');
 
     try {
-      // Gửi yêu cầu đặt hàng đến backend Spring Boot
       const order = await api.createOrder({
         fullName: form.fullName,
         phone: form.phone,
@@ -138,7 +144,9 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
         address: form.address,
         city: form.city,
         district: form.district,
-        paymentMethod: paymentMethod,
+        paymentMethod,
+        couponCode: couponCode || undefined,
+        note: note.trim() || undefined,
         items: state.items.map((item) => ({
           productId: item.product.id,
           productName: item.product.name,
@@ -152,12 +160,8 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
       setShowSuccess(true);
       clearCart();
     } catch (err: unknown) {
-      console.warn('Backend error, fallback client order ID:', err);
-      // Fallback lưu đơn hàng client nếu backend chưa bật
-      const fallbackId = generateOrderId();
-      setOrderId(fallbackId);
-      setShowSuccess(true);
-      clearCart();
+      const msg = err instanceof Error ? err.message : 'Không thể tạo đơn hàng, vui lòng thử lại';
+      setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -178,6 +182,27 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
     'Thái Nguyên', 'Thanh Hóa', 'Thừa Thiên Huế', 'Tiền Giang',
     'Trà Vinh', 'Tuyên Quang', 'Vĩnh Long', 'Vĩnh Phúc', 'Yên Bái',
   ];
+
+  if (state.items.length === 0 && !showSuccess) {
+    return (
+      <div className="checkout-page">
+        <div className="container">
+          <div className="empty-state">
+            <div className="icon">🧾</div>
+            <h3>Chưa có sản phẩm để thanh toán</h3>
+            <p>Hãy thêm sản phẩm vào giỏ hàng trước khi tiến hành thanh toán.</p>
+            <button
+              className="btn btn-primary btn-lg"
+              style={{ marginTop: '1.25rem' }}
+              onClick={() => onNavigate('home')}
+            >
+              🛍️ Quay lại mua sắm
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="checkout-page">
@@ -205,7 +230,6 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
         <div className="checkout-layout">
           {/* Left - Form */}
           <div>
-            {/* Shipping info */}
             <div className="checkout-section">
               <h3 className="checkout-section-title">📍 Thông tin giao hàng</h3>
 
@@ -332,9 +356,7 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
                     onClick={() => setPaymentMethod(method.id)}
                   >
                     <div className="payment-radio">
-                      {paymentMethod === method.id && (
-                        <div className="payment-radio-dot"></div>
-                      )}
+                      {paymentMethod === method.id && <div className="payment-radio-dot"></div>}
                     </div>
                     <div className="payment-icon">{method.icon}</div>
                     <div className="payment-info">
@@ -352,6 +374,51 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
                   </div>
                 ))}
               </div>
+
+              {paymentMethod !== 'cod' && (
+                <div
+                  style={{
+                    marginTop: '1rem',
+                    padding: '1rem',
+                    background: '#F8FAFC',
+                    border: '1px dashed var(--primary)',
+                    borderRadius: 'var(--radius-md)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '1rem',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '76px',
+                      height: '76px',
+                      background: 'white',
+                      border: '1px solid var(--gray-200)',
+                      borderRadius: '8px',
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontSize: '0.72rem',
+                      fontWeight: 800,
+                      color: 'var(--primary-dark)',
+                      textAlign: 'center',
+                      padding: '0.25rem',
+                    }}
+                  >
+                    QR {paymentMethod.toUpperCase()}
+                    <br />
+                    {formatPrice(finalTotal)}
+                  </div>
+                  <div style={{ flex: 1, fontSize: '0.84rem', color: 'var(--gray-700)', lineHeight: 1.6 }}>
+                    <div style={{ fontWeight: 700, color: 'var(--primary-dark)' }}>
+                      Thông tin thanh toán trực tuyến ({paymentMethods.find((m) => m.id === paymentMethod)?.name})
+                    </div>
+                    <div>• Đơn vị thụ hưởng: <strong>ONLINESHOP VIETNAM</strong></div>
+                    <div>• Số tiền cần thanh toán: <strong>{formatPrice(finalTotal)}</strong></div>
+                    <div>• Nội dung chuyển khoản sẽ kèm mã đơn <code>#ONS-...</code> sau khi bạn nhấn Đặt hàng.</div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Note */}
@@ -360,8 +427,10 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
               <textarea
                 className="form-input"
                 rows={3}
-                placeholder="Ghi chú cho người bán (không bắt buộc)..."
+                placeholder="Ghi chú cho người bán hoặc shipper (không bắt buộc)..."
                 style={{ resize: 'vertical', width: '100%' }}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
               />
             </div>
           </div>
@@ -378,6 +447,10 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
                       className="order-item-img"
                       src={item.product.image}
                       alt={item.product.name}
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          'https://placehold.co/80x80/BBDEFB/1565C0?text=IMG';
+                      }}
                     />
                     <div className="order-item-qty-badge">{item.quantity}</div>
                   </div>
@@ -397,6 +470,16 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
               <span>Tạm tính</span>
               <span>{formatPrice(totalPrice)}</span>
             </div>
+
+            {discountAmount > 0 && (
+              <div className="summary-line">
+                <span>Giảm giá ({couponCode})</span>
+                <span style={{ color: 'var(--success)', fontWeight: 700 }}>
+                  -{formatPrice(discountAmount)}
+                </span>
+              </div>
+            )}
+
             <div className="summary-line">
               <span>Vận chuyển</span>
               <span>
@@ -495,15 +578,32 @@ const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
                 marginBottom: '1.5rem',
               }}
             >
-              📧 Chúng tôi đã gửi thông tin xác nhận đến email <strong>{form.email || 'của bạn'}</strong>
+              📧 Thông tin đơn hàng đã được lưu cho email <strong>{form.email || 'của bạn'}</strong>
             </div>
-            <button
-              className="btn btn-primary btn-lg"
-              style={{ width: '100%' }}
-              onClick={() => { setShowSuccess(false); onNavigate('home'); }}
-            >
-              🏠 Về trang chủ
-            </button>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              {onViewOrders && (
+                <button
+                  className="btn btn-outline btn-lg"
+                  style={{ width: '100%' }}
+                  onClick={() => {
+                    setShowSuccess(false);
+                    onViewOrders();
+                  }}
+                >
+                  📦 Xem đơn hàng của tôi
+                </button>
+              )}
+              <button
+                className="btn btn-primary btn-lg"
+                style={{ width: '100%' }}
+                onClick={() => {
+                  setShowSuccess(false);
+                  onNavigate('home');
+                }}
+              >
+                🏠 Về trang chủ
+              </button>
+            </div>
           </div>
         </div>
       )}

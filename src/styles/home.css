@@ -343,3 +343,48 @@
   .features-grid { grid-template-columns: 1fr 1fr; }
   .btn-hero { padding: 0.7rem 1.25rem; font-size: 0.875rem; }
 }
+
+/* === Flash Sale Showcase === */
+.flash-sale-section {
+  padding: 2rem 0 0.5rem;
+}
+
+.flash-sale-box {
+  background: linear-gradient(135deg, #FFF1F2 0%, #FFF7ED 100%);
+  border: 1.5px solid #FECDD3;
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+}
+
+.flash-sale-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.countdown-group {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 800;
+  color: #BE123C;
+}
+
+.countdown-box {
+  background: #BE123C;
+  color: white;
+  padding: 0.28rem 0.52rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  min-width: 32px;
+  text-align: center;
+}
+
+.flash-scroll {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+}

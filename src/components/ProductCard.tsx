@@ -7,16 +7,24 @@ import React from 'react';
 import type { Product } from '../types';
 import { useCart } from '../context/CartContext';
 import { formatPrice, calcDiscount } from '../utils/helpers';
+import { categoryNames } from '../data/products';
 import '../styles/productcard.css';
 
 interface ProductCardProps {
   product: Product;
   onViewDetail: (product: Product) => void;
+  onQuickView?: (product: Product) => void;
   onToast: (msg: string) => void;
 }
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, onViewDetail, onToast }) => {
-  const { addItem } = useCart();
+const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  onViewDetail,
+  onQuickView,
+  onToast,
+}) => {
+  const { addItem, isWishlisted, toggleWishlist } = useCart();
+  const liked = isWishlisted(product.id);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -25,13 +33,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onViewDetail, onToas
     onToast(`✅ Đã thêm "${product.name}" vào giỏ hàng!`);
   };
 
-  const categoryNames: Record<string, string> = {
-    electronics: 'Điện tử',
-    fashion: 'Thời trang',
-    home: 'Gia dụng',
-    sports: 'Thể thao',
-    books: 'Sách',
-    beauty: 'Làm đẹp',
+  const handleToggleWishlist = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const added = toggleWishlist(product.id);
+    onToast(added ? `❤️ Đã thêm "${product.name}" vào yêu thích` : `💔 Đã bỏ khỏi yêu thích`);
   };
 
   const discount = product.originalPrice
@@ -61,7 +66,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onViewDetail, onToas
           loading="lazy"
           onError={(e) => {
             (e.target as HTMLImageElement).src =
-              `https://placehold.co/400x400/BBDEFB/1565C0?text=${encodeURIComponent(product.name.slice(0, 10))}`;
+              `https://placehold.co/400x400/BBDEFB/1565C0?text=${encodeURIComponent(product.name.slice(0, 12))}`;
           }}
         />
 
@@ -76,11 +81,12 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onViewDetail, onToas
 
         {/* Wishlist btn */}
         <button
-          className="product-wishlist"
-          onClick={(e) => e.stopPropagation()}
-          title="Yêu thích"
+          className={`product-wishlist ${liked ? 'liked' : ''}`}
+          onClick={handleToggleWishlist}
+          title={liked ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}
+          style={{ color: liked ? 'var(--danger)' : undefined }}
         >
-          🤍
+          {liked ? '❤️' : '🤍'}
         </button>
 
         {/* Out of stock */}
@@ -89,7 +95,17 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onViewDetail, onToas
         )}
 
         {/* Quick view */}
-        <button className="btn-quick-view" onClick={(e) => { e.stopPropagation(); onViewDetail(product); }}>
+        <button
+          className="btn-quick-view"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (onQuickView) {
+              onQuickView(product);
+            } else {
+              onViewDetail(product);
+            }
+          }}
+        >
           👁 Xem nhanh
         </button>
       </div>

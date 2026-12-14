@@ -44,10 +44,17 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
         
-        <!-- MySQL Driver -->
+        <!-- MySQL Driver (dùng khi chạy với MySQL/XAMPP - profile "mysql") -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- H2 Database (mặc định: chạy KHÔNG cần cài MySQL, dữ liệu lưu file) -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
 

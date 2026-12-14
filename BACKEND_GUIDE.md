@@ -1,159 +1,122 @@
-# 🚀 HƯỚNG DẪN VẬN HÀNH HỆ THỐNG ONLINESHOP (SPRING BOOT + MYSQL + REACT)
+# 🚀 HƯỚNG DẪN VẬN HÀNH HỆ THỐNG ONLINESHOP (SPRING BOOT + REACT)
 
-Hệ thống OnlineShop bao gồm hai phân hệ chính:
-- **Frontend:** React 19 + TypeScript + Vite (`/`)
-- **Backend:** Java 21 + Spring Boot 3.3.5 + Spring Data JPA + Spring Security (BCrypt + JWT) (`/backend`)
-- **Database:** MySQL 8+ (`onlineshop_db`)
+Hệ thống OnlineShop gồm hai phân hệ:
+- **Frontend:** React 19 + TypeScript + Vite — chạy ở cổng **3000**
+- **Backend:** Java 21 + Spring Boot 3.3.5 + Spring Data JPA + Spring Security (BCrypt + JWT) — chạy ở cổng **8080**
+- **Database:** H2 (mặc định, không cần cài) hoặc MySQL 8+ (`onlineshop_db`)
+
+> ⚡ Xem mục "Chạy nhanh trong 1 phút" trong [README.md](README.md) để khởi động bằng file `.bat`.
 
 ---
 
 ## 📋 Mục lục
 1. [Chuẩn bị môi trường](#1-chuẩn-bị-môi-trường)
-2. [Cấu hình & Khởi tạo Database MySQL](#2-cấu-hình--khởi-tạo-database-mysql)
-3. [Chạy Backend Spring Boot](#3-chạy-backend-spring-boot)
-4. [Chạy Frontend React](#4-chạy-frontend-react)
-5. [Kiểm thử REST API (cURL / Postman)](#5-kiểm-thử-rest-api)
-6. [Tài khoản mẫu thử nghiệm](#6-tài-khoản-mẫu-thử-nghiệm)
+2. [Chạy Backend Spring Boot](#2-chạy-backend-spring-boot)
+3. [Chạy Frontend React](#3-chạy-frontend-react)
+4. [Kiểm thử REST API (cURL / Postman)](#4-kiểm-thử-rest-api)
+5. [Tài khoản mẫu thử nghiệm](#5-tài-khoản-mẫu-thử-nghiệm)
+6. [Xử lý sự cố thường gặp](#6-xử-lý-sự-cố-thường-gặp)
 
 ---
 
 ## 1. Chuẩn bị môi trường
-Đảm bảo máy tính đã cài đặt:
+Kiểm tra máy đã cài:
 - **JDK 21** (`java -version`)
 - **Apache Maven 3.9+** (`mvn -version`)
-- **MySQL Server** (XAMPP / Laragon / MySQL Community Server cổng `3306`)
-- **Node.js 18+** & **npm**
+- **Node.js 18+** & npm (`node -v`)
+- (Tùy chọn) **MySQL Server** nếu muốn dùng MySQL — nếu không có thì backend tự dùng H2, vẫn chạy đầy đủ chức năng.
 
----
+## 2. Chạy Backend Spring Boot
 
-## 2. Cấu hình & Khởi tạo Database MySQL
-
-### Cách 1: Tự động (Khuyên dùng)
-Spring Boot được cấu hình `createDatabaseIfNotExist=true` và `spring.jpa.hibernate.ddl-auto=update`. Khi khởi động backend và MySQL đang chạy ở cổng 3306, Hibernate sẽ **tự động tạo database `onlineshop_db` và toàn bộ 6 bảng** cùng dữ liệu mẫu (nhờ `DataInitializer`).
-
-### Cách 2: Tạo thủ công bằng SQL Script
-Mở **phpMyAdmin** (`http://localhost/phpmyadmin`) hoặc **MySQL Workbench**, chạy file:
-`backend/src/main/resources/schema.sql`
-
-File script sẽ tạo đầy đủ 6 bảng:
-1. `users`: Tài khoản khách hàng & quản trị viên
-2. `categories`: Danh mục sản phẩm
-3. `products`: Chi tiết sản phẩm, giá, hình ảnh, đánh giá
-4. `orders`: Thông tin đơn hàng và người nhận
-5. `order_details`: Chi tiết từng sản phẩm trong đơn hàng
-6. `payments`: Bản ghi thanh toán (COD, Ngân hàng, Ví điện tử)
-
-### Cấu hình kết nối MySQL trong `backend/src/main/resources/application.properties`
-Nếu mật khẩu tài khoản `root` của MySQL trên máy của bạn khác rỗng, vui lòng cập nhật lại:
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/onlineshop_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&characterEncoding=UTF-8
-spring.datasource.username=root
-spring.datasource.password=  # Điền mật khẩu MySQL nếu có (ví dụ: root hoặc 123456)
-```
-
----
-
-## 3. Chạy Backend Spring Boot
-
-Mở một cửa sổ dòng lệnh (Terminal/PowerShell):
 ```powershell
 cd backend
 mvn spring-boot:run
 ```
-Hoặc biên dịch ra file JAR rồi chạy:
+Backend khởi chạy tại: **http://localhost:8080**. Lần đầu chạy sẽ tự:
+1. Tạo database + 6 bảng (`users`, `categories`, `products`, `orders`, `order_details`, `payments`).
+2. Nhập dữ liệu mẫu nhờ `DataInitializer` (6 danh mục, 8 sản phẩm, 2 tài khoản mẫu).
+
+Biên dịch JAR rồi chạy (khuyên dùng khi demo):
 ```powershell
 mvn clean package -DskipTests
 java -jar target/onlineshop-backend-1.0.0.jar
 ```
-Backend sẽ khởi chạy tại: **`http://localhost:8080`**
 
----
-
-## 4. Chạy Frontend React
-
-Mở cửa sổ dòng lệnh thứ hai tại thư mục gốc:
+**Dùng MySQL thay cho H2** (cần MySQL đang chạy ở cổng 3306):
 ```powershell
+mvn spring-boot:run -Dspring-boot.run.profiles=mysql
+```
+Nếu mật khẩu root khác rỗng, sửa `spring.datasource.password=` trong `backend/src/main/resources/application-mysql.properties`.
+
+## 3. Chạy Frontend React
+
+```powershell
+npm install   # lần đầu
 npm run dev
 ```
-Frontend sẽ chạy tại: **`http://localhost:5173`**
+Frontend chạy tại: **http://localhost:3000**. Vite đã cấu hình proxy: mọi request `/api/*` được chuyển thẳng tới `http://localhost:8080` nên không cần lo lỗi CORS.
 
----
+## 4. Kiểm thử REST API
 
-## 5. Danh sách REST API & Cách kiểm thử
+### A. Xác thực (Auth)
+**Đăng nhập:**
+```powershell
+curl -X POST http://localhost:8080/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"user@onlineshop.vn\",\"password\":\"123456\"}"
+```
+Phản hồi: chuỗi `token` JWT + thông tin `user`.
 
-### A. Xác thực người dùng (Auth)
-- **Đăng ký tài khoản:**
-  - `POST /api/auth/register`
-  - Body (JSON):
-    ```json
-    {
-      "fullName": "Trần Văn B",
-      "email": "tranvanb@gmail.com",
-      "password": "password123",
-      "phone": "0987654321",
-      "address": "123 Lê Lợi, Q1, TP.HCM"
-    }
-    ```
-- **Đăng nhập:**
-  - `POST /api/auth/login`
-  - Body (JSON):
-    ```json
-    {
-      "email": "user@onlineshop.vn",
-      "password": "123456"
-    }
-    ```
-  - Phản hồi: Chuỗi `token` JWT và đối tượng thông tin người dùng.
-- **Lấy thông tin người dùng hiện tại:**
-  - `GET /api/auth/me` (Gửi kèm Header: `Authorization: Bearer <TOKEN>`)
+**Đăng ký:**
+```powershell
+curl -X POST http://localhost:8080/api/auth/register -H "Content-Type: application/json" -d "{\"fullName\":\"Trần Văn B\",\"email\":\"tranvanb@gmail.com\",\"password\":\"password123\",\"phone\":\"0987654321\",\"address\":\"123 Lê Lợi, Q1, TP.HCM\"}"
+```
+
+**Thông tin người dùng hiện tại:**
+```powershell
+curl http://localhost:8080/api/auth/me -H "Authorization: Bearer <TOKEN>"
+```
 
 ### B. Danh mục (Categories)
-- `GET /api/categories`: Lấy danh sách tất cả danh mục.
-- `GET /api/categories/{id}`: Chi tiết danh mục theo mã (`electronics`, `fashion`,...).
+- `GET /api/categories` — danh sách danh mục
+- `GET /api/categories/{id}` — chi tiết (`electronics`, `fashion`,...)
 
 ### C. Sản phẩm (Products)
-- `GET /api/products`: Lấy toàn bộ sản phẩm.
-- `GET /api/products?category=electronics`: Lọc theo danh mục.
-- `GET /api/products?search=iphone`: Tìm kiếm sản phẩm theo tên / mô tả.
-- `GET /api/products/{id}`: Xem chi tiết sản phẩm.
-- `POST /api/products`: Thêm sản phẩm mới (Dành cho ADMIN).
-- `PUT /api/products/{id}`: Cập nhật sản phẩm (Dành cho ADMIN).
-- `DELETE /api/products/{id}`: Xóa sản phẩm (Dành cho ADMIN).
+- `GET /api/products` — toàn bộ sản phẩm
+- `GET /api/products?category=electronics` — lọc theo danh mục
+- `GET /api/products?search=iphone` — tìm theo tên/mô tả
+- `GET /api/products/{id}` — chi tiết
+- `GET /api/products/{id}/reviews` — danh sách đánh giá
+- `POST /api/products/{id}/reviews` — gửi đánh giá (1–5 sao, tối đa 2.000 ký tự; lưu trong database)
+- `POST /api/products` / `PUT /api/products/{id}` / `DELETE /api/products/{id}` — chỉ dành cho **ADMIN** (kèm token admin)
 
-### D. Đặt hàng & Lịch sử đơn hàng (Orders)
-- `POST /api/orders`: Tạo đơn hàng mới.
-  - Body (JSON):
-    ```json
-    {
-      "fullName": "Nguyễn Văn A",
-      "phone": "0912345678",
-      "email": "user@onlineshop.vn",
-      "address": "456 Nguyễn Huệ",
-      "city": "TP. Hồ Chí Minh",
-      "district": "Quận 1",
-      "paymentMethod": "cod",
-      "items": [
-        {
-          "productId": 1,
-          "productName": "iPhone 15 Pro Max 256GB",
-          "productImage": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=400&h=400&fit=crop",
-          "price": 28990000,
-          "quantity": 1
-        }
-      ]
-    }
-    ```
-- `GET /api/orders/{id}`: Xem chi tiết đơn hàng theo mã đơn (ví dụ: `ONS-1A2B3C4D`).
-- `GET /api/orders/my-orders?email=user@onlineshop.vn`: Lịch sử đơn hàng theo người dùng / email.
+### D. Đặt hàng & lịch sử (Orders)
+**Tạo đơn hàng:**
+```powershell
+curl -X POST http://localhost:8080/api/orders -H "Content-Type: application/json" -H "Authorization: Bearer <TOKEN>" -d "{\"fullName\":\"Nguyễn Văn A\",\"phone\":\"0912345678\",\"email\":\"user@onlineshop.vn\",\"address\":\"456 Nguyễn Huệ\",\"city\":\"TP. Hồ Chí Minh\",\"district\":\"Quận 1\",\"paymentMethod\":\"cod\",\"items\":[{\"productId\":1,\"productName\":\"iPhone 15 Pro Max 256GB\",\"productImage\":\"https://...\",\"price\":28990000,\"quantity\":1}]}"
+```
+Phản hồi trả về mã đơn dạng `ONS-XXXXXXXX`.
 
----
+**Tra cứu:**
+- `GET /api/orders/{id}` — chi tiết theo mã đơn
+- `GET /api/orders/my-orders` — lịch sử đơn của người dùng (gửi kèm token), hoặc `?email=...` nếu khách chưa đăng nhập
 
-## 6. Tài khoản mẫu thử nghiệm
+## 5. Tài khoản mẫu thử nghiệm
 
-Hệ thống đã tự động kích hoạt tài khoản mẫu trong `DataInitializer`:
-| Vai trò | Email | Mật khẩu | Chú thích |
+Tự động tạo bởi `DataInitializer` (mật khẩu đã băm BCrypt):
+
+| Vai trò | Email | Mật khẩu | Ghi chú |
 |---|---|---|---|
-| **Khách hàng** | `user@onlineshop.vn` | `123456` | Đã mã hóa BCrypt |
-| **Quản trị viên (Admin)** | `admin@onlineshop.vn` | `123456` | Đã mã hóa BCrypt, quyền `ROLE_ADMIN` |
+| **Khách hàng** | `user@onlineshop.vn` | `123456` | Quyền `ROLE_USER` |
+| **Quản trị viên** | `admin@onlineshop.vn` | `123456` | Quyền `ROLE_ADMIN` |
 
-> 🔒 **Bảo mật:** Mật khẩu trong cơ sở dữ liệu luôn được băm bằng thuật toán BCrypt với Salt ngẫu nhiên, không bao giờ lưu trữ dạng văn bản thuần. Frontend chỉ trao đổi token JWT qua header `Authorization`.
+> 🔒 **Bảo mật:** Mật khẩu trong database luôn được băm BCrypt, không lưu văn bản thuần. Frontend chỉ trao đổi JWT qua header `Authorization`.
+
+## 6. Xử lý sự cố thường gặp
+
+| Hiện tượng | Nguyên nhân & cách xử lý |
+|---|---|
+| Đăng nhập báo "Không thể kết nối máy chủ!" | Backend chưa chạy → mở terminal: `cd backend` rồi `mvn spring-boot:run` |
+| Cổng 8080 đã bị chiếm | Đổi `server.port` trong `application.properties` (hoặc tắt tiến trình cũ) |
+| Cổng 3000 đã bị chiếm | Vite sẽ tự hỏi bạn có muốn dùng cổng khác — nhập `y` hoặc tắt tiến trình cũ |
+| Backend lỗi khi chạy chế độ MySQL | MySQL chưa bật, sai mật khẩu root, hoặc chưa sửa `application-mysql.properties` |
+| Lỗi `mvn` không tồn tại | Cài Apache Maven 3.9+ và thêm vào PATH |
+| Lỗi phiên bản Java | Dự án cần JDK 21 — kiểm tra `java -version` |

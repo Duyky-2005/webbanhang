@@ -9,10 +9,12 @@ import com.onlineshop.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -56,8 +58,24 @@ public class OrderController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<Order>>> getAllOrders() {
         List<Order> orders = orderService.getAllOrders();
         return ResponseEntity.ok(ApiResponse.ok(orders));
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Order>> updateOrderStatus(
+            @PathVariable String id,
+            @RequestBody Map<String, String> payload) {
+        Order updated = orderService.updateOrderStatus(id, payload.get("status"));
+        return ResponseEntity.ok(ApiResponse.ok("Cập nhật trạng thái đơn hàng thành công!", updated));
+    }
+
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<ApiResponse<Order>> cancelOrder(@PathVariable String id) {
+        Order cancelled = orderService.cancelOrder(id);
+        return ResponseEntity.ok(ApiResponse.ok("Đã hủy đơn hàng thành công!", cancelled));
     }
 }
